@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presensi Kelas 4 - SDN CANDIMULYO 01</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- ANIMASI BACKGROUND DINAMIS --- */
+        body {
+            background: linear-gradient(135deg,
+                #14532d 0%,
+                #166534 20%,
+                #854d0e 40%,
+                #ca8a04 55%,
+                #166534 75%,
+                #14532d 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- ANIMASI PARTIKEL BERGERAK --- */
+        .star-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            background: radial-gradient(circle, #fde047 0%, #facc15 60%, transparent 100%);
+            border-radius: 50%;
+            opacity: 0.55;
+            animation: moveUp linear infinite;
+        }
+
+        @keyframes moveUp {
+            from {
+                transform: translateY(100vh);
+            }
+
+            to {
+                transform: translateY(-10vh);
+            }
+        }
+
+        /* --- GLASSMORPHISM EFFECT --- */
+        .glass-card {
+            background: rgba(255, 252, 220, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+        }
+
+        .rectangular-card {
+            border-radius: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        /* --- STYLING KEHADIRAN --- */
+        .btn-attendance {
+            border-radius: 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        input[value="Hadir"]:checked+.btn-attendance {
+            background-color: #22c55e;
+            color: white;
+            border-color: #16a34a;
+            box-shadow: 0 0 25px rgba(34, 197, 94, 0.6);
+        }
+
+        input[value="Sakit"]:checked+.btn-attendance {
+            background-color: #eab308;
+            color: white;
+            border-color: #ca8a04;
+            box-shadow: 0 0 25px rgba(234, 179, 8, 0.6);
+        }
+
+        input[value="Ijin"]:checked+.btn-attendance {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #1d4ed8;
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.6);
+        }
+
+        input[value="Absen"]:checked+.btn-attendance {
+            background-color: #ef4444;
+            color: white;
+            border-color: #dc2626;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.6);
+        }
+
+
+        /* --- STYLING BOX EMOTICON --- */
+        .btn-mood-box {
+            border-radius: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .emoji-anim {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes glowMarah {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px #ef4444;
+            }
+
+            50% {
+                box-shadow: 0 0 35px #ef4444;
+            }
+        }
+
+        @keyframes glowSenang {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px #eab308;
+            }
+
+            50% {
+                box-shadow: 0 0 35px #eab308;
+            }
+        }
+
+        @keyframes glowSedih {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px #3b82f6;
+            }
+
+            50% {
+                box-shadow: 0 0 35px #3b82f6;
+            }
+        }
+
+        @keyframes glowGembira {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px #d946ef;
+            }
+
+            50% {
+                box-shadow: 0 0 35px #d946ef;
+            }
+        }
+
+        @keyframes glowLapar {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px #f97316;
+            }
+
+            50% {
+                box-shadow: 0 0 35px #f97316;
+            }
+        }
+
+        @keyframes glowNgantuk {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px #64748b;
+            }
+
+            50% {
+                box-shadow: 0 0 35px #64748b;
+            }
+        }
+
+        input[value="Marah"]:checked+.btn-mood-box {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            animation: glowMarah 2s infinite;
+            color: #9f1239;
+        }
+
+        input[value="Senang"]:checked+.btn-mood-box {
+            border-color: #eab308;
+            background-color: #fefce8;
+            animation: glowSenang 2s infinite;
+            color: #854d0e;
+        }
+
+        input[value="Sedih"]:checked+.btn-mood-box {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            animation: glowSedih 2s infinite;
+            color: #1e40af;
+        }
+
+        input[value="Gembira"]:checked+.btn-mood-box {
+            border-color: #d946ef;
+            background-color: #fdf4ff;
+            animation: glowGembira 2s infinite;
+            color: #86198f;
+        }
+
+        input[value="Lapar"]:checked+.btn-mood-box {
+            border-color: #f97316;
+            background-color: #fff7ed;
+            animation: glowLapar 2s infinite;
+            color: #9a3412;
+        }
+
+        input[value="Mengantuk"]:checked+.btn-mood-box {
+            border-color: #64748b;
+            background-color: #f8fafc;
+            animation: glowNgantuk 2s infinite;
+            color: #334155;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #customAlert,
+        #confirmModal,
+        #adminAuthModal,
+        #datePickerModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        #customAlert.show,
+        #confirmModal.show,
+        #adminAuthModal.show,
+        #datePickerModal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .number-box {
+            width: 100%;
+            aspect-ratio: 1/1;
+            max-width: 80px;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .admin-frame {
+            width: 100%;
+            height: calc(100vh - 180px);
+            border: none;
+            background: white;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800 font-sans min-h-screen relative">
+
+    <!-- Container Bintang Animasi -->
+    <div id="starContainer" class="star-container"></div>
+
+    <!-- HALAMAN 1: BERANDA -->
+    <div id="pageBeranda" class="relative z-10 block p-3 sm:p-4 md:p-8 max-w-7xl mx-auto animate-fade-in">
+        <header class="glass-card p-4 sm:p-6 shadow-2xl border-b-[6px] border-yellow-500 mb-6 sm:mb-8 rectangular-card">
+            <div class="flex flex-col lg:flex-row justify-between items-center gap-4 text-center lg:text-left">
+                <div class="w-full lg:w-auto">
+                    <h1 class="text-2xl sm:text-4xl font-black text-green-900 tracking-wide uppercase italic">PRESTASI
+                        DASHBOARD</h1>
+                    <p class="text-sm sm:text-lg text-yellow-700 font-bold mt-1 tracking-[0.2em] uppercase">SDN CANDIMULYO 01
+                        - Kelas 4</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    <div
+                        class="bg-yellow-100/70 p-2 sm:p-3 border-2 border-yellow-400 shadow-inner flex-1 flex flex-col justify-center items-center sm:items-start">
+                        <label for="tanggalPresensi"
+                            class="block text-[10px] sm:text-xs font-black text-yellow-600 mb-1 uppercase tracking-wider">Kalender
+                            Akademik:</label>
+                        <input type="date" id="tanggalPresensi" min="2026-07-01" max="2027-07-31"
+                            class="w-full bg-transparent font-mono cursor-pointer text-center sm:text-left text-sm sm:text-xl font-black text-green-900 focus:outline-none">
+                    </div>
+                    <button onclick="bukaPanelAdmin()"
+                        class="bg-green-800 text-white p-4 sm:p-5 hover:bg-green-700 transition-all flex items-center justify-center rectangular-card border-b-4 border-green-950">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <span class="ml-2 font-black uppercase text-xs sm:hidden">Admin</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div
+            class="text-center mb-6 sm:mb-8 backdrop-blur-md p-6 sm:p-12 rectangular-card border-l-[12px] border-yellow-400 shadow-2xl"
+            style="background:linear-gradient(135deg,rgba(20,83,45,0.85) 0%,rgba(101,163,13,0.7) 50%,rgba(133,77,14,0.8) 100%)">
+            <h2
+                class="text-4xl sm:text-6xl font-black text-yellow-300 mb-2 sm:mb-4 tracking-tighter uppercase leading-tight drop-shadow-[0_5px_5px_rgba(0,0,0,0.6)]">
+                Selamat Datang Juara!</h2>
+            <p class="text-xl sm:text-3xl text-white font-black tracking-widest uppercase drop-shadow-md">Presensi
+                & Ekspresi Hari Ini</p>
+        </div>
+
+        <!-- Banner: Data Dipulihkan dari localStorage -->
+        <div id="bannerPulih" class="hidden mb-4 mx-0"
+            style="background:linear-gradient(90deg,#16a34a,#059669);border-left:6px solid #052e16;padding:12px 20px;display:flex;align-items:center;gap:12px;">
+            <span style="font-size:22px;">✅</span>
+            <div>
+                <p class="font-black text-white text-sm sm:text-base uppercase tracking-widest" id="bannerPulihJudul">Data Absensi Dipulihkan</p>
+                <p class="text-green-100 text-xs sm:text-sm" id="bannerPulihSub">Data hari ini telah dimuat. Kamu bisa langsung mengubah siswa yang ingin diperbarui.</p>
+            </div>
+            <button onclick="document.getElementById('bannerPulih').classList.add('hidden')" class="ml-auto text-white font-black text-xl hover:text-green-200" title="Tutup">✕</button>
+        </div>
+
+        <!-- Progress Section -->
+        <div
+            class="glass-card p-4 sm:p-8 shadow-2xl border-4 border-yellow-400 mb-8 sm:mb-10 flex flex-col md:flex-row justify-between items-center rectangular-card gap-4 sm:gap-6">
+            <span class="font-black text-green-900 text-xl sm:text-3xl uppercase tracking-tighter italic">Progres Misi
+                Kelas</span>
+            <div
+                class="w-full md:w-2/3 bg-green-900/20 h-10 sm:h-16 border-4 border-green-800 relative overflow-hidden shadow-inner p-1">
+                <div id="progressBar"
+                    class="bg-gradient-to-r from-yellow-400 via-green-500 to-emerald-600 h-full w-0 transition-all duration-1000 ease-out relative shadow-[0_0_20px_rgba(234,179,8,0.6)]">
+                </div>
+            </div>
+            <span id="progressText"
+                class="font-black text-white text-xl sm:text-4xl whitespace-nowrap bg-green-800 px-4 sm:px-6 py-2 sm:py-3 border-b-4 border-green-950 shadow-lg">0/24</span>
+        </div>
+
+        <!-- Number Grid Section -->
+        <div
+            class="glass-card p-4 sm:p-10 md:p-16 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border-t-[10px] border-yellow-400 mb-10 rectangular-card relative overflow-hidden">
+            <h3
+                class="text-2xl sm:text-4xl font-black text-green-900 mb-8 sm:mb-12 border-b-8 border-dotted border-yellow-400 pb-6 uppercase text-center tracking-tighter italic">
+                Pilih Nomor Absensi Kamu</h3>
+            <div id="numberGrid" class="flex flex-col gap-6 sm:gap-10 items-center relative z-10 w-full"></div>
+
+            <div
+                class="flex flex-wrap justify-center gap-6 sm:gap-16 mt-12 sm:mt-20 text-[10px] sm:text-sm md:text-lg font-black uppercase tracking-widest text-green-900/60 italic">
+                <div class="flex items-center gap-3">
+                    <span
+                        class="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-green-400 to-emerald-600 border-4 border-white shadow-xl"></span>
+                    <span>Siap Belajar</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 sm:w-12 sm:h-12 bg-yellow-100 border-4 border-yellow-400 shadow-md"></span>
+                    <span>Belum Masuk</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex justify-center md:justify-center mb-16">
+            <button id="btnSubmitLaporan" onclick="simpanPresensiFinal()"
+                class="bg-gradient-to-r from-yellow-400 to-green-600 hover:from-yellow-500 hover:to-green-700 text-white font-black py-6 sm:py-10 px-12 sm:px-24 text-2xl sm:text-4xl shadow-[0_15px_30px_rgba(0,0,0,0.4)] uppercase tracking-[0.2em] rectangular-card border-b-[12px] border-green-900 active:border-b-0 active:translate-y-3 transition-all w-full md:w-auto flex items-center justify-center gap-6 group">
+                <span class="group-hover:scale-110 transition-transform text-center uppercase tracking-widest">Kirim &
+                    Perbarui Laporan</span>
+                <div id="submitLoader" class="loader !w-8 !h-8 !sm:w-10 !sm:h-10 !border-[6px] !border-t-white"></div>
+            </button>
+        </div>
+
+        <!-- Watermark Beranda -->
+        <div class="w-full text-center pb-6 opacity-60 pointer-events-none">
+            <p class="text-sm sm:text-base font-black text-yellow-200 uppercase tracking-widest italic drop-shadow-lg">
+                Absensi Prestasi V3</p>
+            <p class="text-[10px] sm:text-xs font-bold text-green-300 tracking-widest drop-shadow-md">Created By Fudak
+                WInduko</p>
+        </div>
+    </div>
+
+    <!-- HALAMAN 2: DETAIL SISWA -->
+    <div id="pageDetailSiswa"
+        class="hidden flex-col min-h-screen bg-white p-3 sm:p-4 md:p-12 animate-fade-in relative z-20 overflow-hidden pb-8">
+        <div class="max-w-5xl mx-auto w-full relative z-10">
+            <button onclick="kembaliKeBeranda()"
+                class="mb-6 sm:mb-8 flex items-center gap-2 sm:gap-4 text-blue-600 font-black text-lg sm:text-xl md:text-2xl hover:text-blue-900 group transition-colors bg-white px-4 sm:px-6 py-2 sm:py-3 border-4 border-blue-100 hover:border-blue-300 rectangular-card inline-flex shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="h-6 w-6 sm:h-8 sm:w-8 transition-transform group-hover:-translate-x-3" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                KEMBALI
+            </button>
+
+            <div
+                class="bg-white border-[6px] sm:border-[15px] border-blue-600 p-6 sm:p-12 md:p-16 rectangular-card shadow-[30px_30px_0px_0px_rgba(0,0,0,0.1)] mb-12">
+                <div
+                    class="text-center mb-8 sm:mb-16 border-b-[6px] sm:border-b-[10px] border-double border-blue-100 pb-8 sm:pb-12 relative">
+                    <div
+                        class="absolute -top-10 sm:-top-12 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white font-black px-4 sm:px-8 py-1 sm:py-2 text-sm sm:text-2xl tracking-[0.4em] uppercase border-4 border-white shadow-lg whitespace-nowrap italic">
+                        Profile Siswa</div>
+                    <h2 id="detailNamaSiswa"
+                        class="text-3xl sm:text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-900 to-indigo-800 mt-8 sm:mt-10 mb-6 sm:mb-8 uppercase leading-tight tracking-tighter drop-shadow-sm">
+                        NAMA SISWA</h2>
+                    <div
+                        class="inline-flex flex-col md:flex-row gap-2 sm:gap-6 md:gap-10 text-sm sm:text-2xl text-blue-900 font-mono font-black bg-blue-50 px-6 sm:px-10 py-3 sm:py-5 border-4 border-blue-200 shadow-inner w-full sm:w-auto">
+                        <span id="detailNIS">NIS: -</span><span class="hidden md:inline text-blue-200">|</span><span
+                            id="detailNISN">NISN: -</span>
+                    </div>
+                </div>
+
+                <div id="formArea" class="space-y-10">
+                    <div id="step1Kehadiran" class="animate-fade-in block">
+                        <div class="bg-blue-50/50 p-4 sm:p-12 border-4 border-blue-100">
+                            <div class="flex items-center gap-4 sm:gap-6 mb-8 sm:mb-12 border-b-4 border-blue-200 pb-6">
+                                <span
+                                    class="bg-yellow-400 text-white text-2xl sm:text-5xl font-black w-10 h-10 sm:w-20 sm:h-20 flex items-center justify-center shadow-xl border-4 border-white">1</span>
+                                <p
+                                    class="text-xl sm:text-4xl font-black text-blue-900 uppercase tracking-widest italic">
+                                    Bagaimana Kabarmu?</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+                                <label class="cursor-pointer group"><input type="radio" name="input_hadir" value="Hadir"
+                                        onclick="pilihKehadiran(this.value)">
+                                    <div
+                                        class="btn-attendance hadir border-4 border-gray-300 text-center py-6 sm:py-12 text-xl sm:text-4xl font-black text-gray-400 bg-white group-hover:border-green-400 group-hover:text-green-500 transition-all uppercase">
+                                        Hadir</div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_hadir" value="Sakit"
+                                        onclick="pilihKehadiran(this.value)">
+                                    <div
+                                        class="btn-attendance sakit border-4 border-gray-300 text-center py-6 sm:py-12 text-xl sm:text-4xl font-black text-gray-400 bg-white group-hover:border-yellow-400 group-hover:text-yellow-500 transition-all uppercase">
+                                        Sakit</div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_hadir" value="Ijin"
+                                        onclick="pilihKehadiran(this.value)">
+                                    <div
+                                        class="btn-attendance ijin border-4 border-gray-300 text-center py-6 sm:py-12 text-xl sm:text-4xl font-black text-gray-400 bg-white group-hover:border-blue-400 group-hover:text-blue-500 transition-all uppercase">
+                                        Ijin</div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_hadir" value="Absen"
+                                        onclick="pilihKehadiran(this.value)">
+                                    <div
+                                        class="btn-attendance absen border-4 border-gray-300 text-center py-6 sm:py-12 text-xl sm:text-4xl font-black text-gray-400 bg-white group-hover:border-red-400 group-hover:text-red-500 transition-all uppercase">
+                                        Absen</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="step2Perasaan" class="hidden animate-fade-in space-y-12">
+                        <div class="text-center">
+                            <div
+                                class="inline-block bg-blue-900 text-white font-black py-4 px-12 text-2xl uppercase tracking-widest shadow-xl border-b-8 border-blue-950">
+                                Status: <span id="textStatusTerpilih">...</span></div>
+                        </div>
+                        <div class="bg-indigo-50/50 p-4 sm:p-8 border-4 border-indigo-100">
+                            <div class="flex items-center gap-4 sm:gap-6 mb-8 border-b-4 border-indigo-200 pb-4">
+                                <span
+                                    class="bg-indigo-600 text-white text-2xl sm:text-4xl font-black w-10 h-10 sm:w-16 sm:h-16 flex items-center justify-center shadow-xl border-4 border-white">2</span>
+                                <p
+                                    class="text-xl sm:text-3xl font-black text-indigo-900 uppercase tracking-widest italic">
+                                    Apa Yang Kamu Rasakan?</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6">
+                                <label class="cursor-pointer group"><input type="radio" name="input_mood" value="Marah"
+                                        onchange="updateTempRecord('perasaan', this.value)">
+                                    <div
+                                        class="btn-mood-box border-4 border-white bg-white p-3 sm:p-6 flex flex-col items-center gap-2 shadow-lg group-hover:scale-105 transition-all">
+                                        <div class="text-4xl sm:text-6xl emoji-anim">😡</div><span
+                                            class="text-xs sm:text-lg font-black uppercase text-gray-400 italic">Marah</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_mood" value="Senang"
+                                        onchange="updateTempRecord('perasaan', this.value)">
+                                    <div
+                                        class="btn-mood-box border-4 border-white bg-white p-3 sm:p-6 flex flex-col items-center gap-2 shadow-lg group-hover:scale-105 transition-all">
+                                        <div class="text-4xl sm:text-6xl emoji-anim">😊</div><span
+                                            class="text-xs sm:text-lg font-black uppercase text-gray-400 italic">Senang</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_mood" value="Sedih"
+                                        onchange="updateTempRecord('perasaan', this.value)">
+                                    <div
+                                        class="btn-mood-box border-4 border-white bg-white p-3 sm:p-6 flex flex-col items-center gap-2 shadow-lg group-hover:scale-105 transition-all">
+                                        <div class="text-4xl sm:text-6xl emoji-anim">😢</div><span
+                                            class="text-xs sm:text-lg font-black uppercase text-gray-400 italic">Sedih</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_mood"
+                                        value="Gembira" onchange="updateTempRecord('perasaan', this.value)">
+                                    <div
+                                        class="btn-mood-box border-4 border-white bg-white p-3 sm:p-6 flex flex-col items-center gap-2 shadow-lg group-hover:scale-105 transition-all">
+                                        <div class="text-4xl sm:text-6xl emoji-anim">🤩</div><span
+                                            class="text-xs sm:text-lg font-black uppercase text-gray-400 italic">Gembira</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_mood" value="Lapar"
+                                        onchange="updateTempRecord('perasaan', this.value)">
+                                    <div
+                                        class="btn-mood-box border-4 border-white bg-white p-3 sm:p-6 flex flex-col items-center gap-2 shadow-lg group-hover:scale-105 transition-all">
+                                        <div class="text-4xl sm:text-6xl emoji-anim">🤤</div><span
+                                            class="text-xs sm:text-lg font-black uppercase text-gray-400 italic">Lapar</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer group"><input type="radio" name="input_mood"
+                                        value="Mengantuk" onchange="updateTempRecord('perasaan', this.value)">
+                                    <div
+                                        class="btn-mood-box border-4 border-white bg-white p-3 sm:p-6 flex flex-col items-center gap-2 shadow-lg group-hover:scale-105 transition-all">
+                                        <div class="text-4xl sm:text-6xl emoji-anim">😴</div><span
+                                            class="text-xs sm:text-lg font-black uppercase text-gray-400 italic">Ngantuk</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="pt-6"><button onclick="konfirmasiDataSiswa()"
+                                class="w-full bg-blue-600 text-white font-black py-6 sm:py-8 text-2xl sm:text-5xl rectangular-card shadow-2xl uppercase tracking-[0.2em] border-b-[10px] border-blue-950 active:border-b-0 active:translate-y-3 transition-all italic">SIMPAN
+                                MISI SAYA</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Watermark Detail Siswa -->
+            <div class="w-full text-center mt-8 opacity-60 pointer-events-none">
+                <p class="text-sm sm:text-base font-black text-blue-900 uppercase tracking-widest italic">Absensi
+                    Prestasi V3</p>
+                <p class="text-[10px] sm:text-xs font-bold text-blue-500 tracking-widest">Created By Fudak WInduko</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HALAMAN 3: PANEL ADMIN -->
+    <div id="pageAdmin" class="hidden flex-col min-h-screen bg-black p-3 sm:p-4 md:p-8 animate-fade-in relative z-30">
+        <div class="max-w-full mx-auto w-full">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                <div class="flex flex-col sm:flex-row items-center gap-3 flex-wrap">
+                    <h2
+                        class="text-2xl sm:text-4xl font-black text-white uppercase tracking-widest italic text-center sm:text-left">
+                        PUSAT DATA</h2>
+                    <button onclick="tesKoneksi()"
+                        class="bg-green-600 text-white px-4 py-2 font-black uppercase border-b-4 border-green-900 hover:bg-green-500 transition-all flex items-center gap-2 text-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                        </svg>
+                        Tes Koneksi
+                    </button>
+                    <button onclick="sinkronisasiDataManual()"
+                        class="bg-blue-600 text-white px-4 py-2 font-black uppercase border-b-4 border-blue-900 hover:bg-blue-500 transition-all flex items-center gap-2 text-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Sinkronkan Rekap
+                        <div id="syncLoader" class="loader !w-4 !h-4 !border-2 !border-t-white"></div>
+                    </button>
+                </div>
+                <button onclick="kembaliDariAdmin()"
+                    class="w-full sm:w-auto bg-red-600 text-white px-10 py-4 font-black uppercase rectangular-card hover:bg-red-700 transition-colors border-b-4 border-red-950">X
+                    KELUAR SISTEM</button>
+            </div>
+            <div class="bg-white p-1 rectangular-card shadow-2xl overflow-hidden border-[8px] border-gray-800">
+                <iframe id="adminIframe" class="admin-frame" src="about:blank"></iframe>
+            </div>
+
+            <!-- Watermark Admin -->
+            <div class="w-full text-center mt-8 pb-4 opacity-60 pointer-events-none">
+                <p class="text-sm sm:text-base font-black text-white/90 uppercase tracking-widest italic">Absensi
+                    Prestasi V3</p>
+                <p class="text-[10px] sm:text-xs font-bold text-gray-400 tracking-widest">Created By Fudak WInduko</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="customAlert">
+        <div
+            class="glass-card p-10 sm:p-16 border-t-[20px] border-blue-600 shadow-2xl max-w-3xl w-full mx-4 rectangular-card text-center">
+            <h3 id="alertTitle" class="text-4xl sm:text-6xl font-black mb-6 uppercase italic">INFO SISTEM</h3>
+            <p id="alertMessage"
+                class="text-2xl sm:text-4xl text-gray-600 mb-10 font-black italic border-y-8 border-blue-50 py-10"></p>
+            <button onclick="closeAlert()"
+                class="bg-blue-600 hover:bg-blue-800 text-white font-black py-6 px-12 w-full rectangular-card text-3xl sm:text-5xl uppercase italic tracking-widest border-b-[10px] border-blue-950">OKE!</button>
+        </div>
+    </div>
+
+    <div id="confirmModal">
+        <div
+            class="glass-card p-10 sm:p-16 border-t-[20px] border-yellow-400 shadow-2xl max-w-3xl w-full mx-4 rectangular-card text-center">
+            <h3 class="text-4xl sm:text-6xl font-black text-blue-900 mb-8 uppercase italic tracking-tighter">KONFIRMASI?
+            </h3>
+            <p id="confirmMessage"
+                class="text-2xl sm:text-4xl text-gray-500 mb-12 font-black italic leading-tight border-b-8 border-yellow-50 pb-10">
+                Apakah data sudah benar-benar sesuai?</p>
+            <div class="flex flex-col sm:flex-row gap-6">
+                <button id="btnYes"
+                    class="flex-1 bg-green-600 hover:bg-green-700 text-white font-black py-6 sm:py-10 text-3xl sm:text-5xl uppercase tracking-widest rectangular-card transition-all border-b-[10px] border-green-950 italic">YA!</button>
+                <button id="btnNo"
+                    class="flex-1 bg-red-600 hover:bg-red-700 text-white font-black py-6 sm:py-10 text-3xl sm:text-5xl uppercase tracking-widest rectangular-card transition-all border-b-[10px] border-red-950 italic">TIDAK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW ADMIN AUTH MODAL -->
+    <div id="adminAuthModal">
+        <div
+            class="glass-card p-8 sm:p-12 border-t-[15px] border-indigo-600 shadow-2xl max-w-md w-full mx-4 rectangular-card text-center">
+            <div class="flex justify-center mb-6 text-indigo-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h3 class="text-3xl font-black text-blue-900 mb-4 uppercase italic">AKSES ADMIN</h3>
+            <p class="text-gray-500 font-bold mb-8 italic">Silakan masukkan password rahasia</p>
+
+            <div class="mb-8">
+                <input type="password" id="adminPasswordInput" placeholder="PASSWORD"
+                    class="w-full bg-blue-50 border-4 border-blue-200 p-4 text-center text-2xl font-black text-blue-900 focus:border-indigo-500 focus:outline-none placeholder-blue-200">
+                <p id="adminAuthError" class="hidden text-red-600 font-black mt-4 uppercase italic italic">Password
+                    Salah!</p>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <button onclick="verifikasiAdmin()"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 text-2xl uppercase tracking-widest border-b-8 border-indigo-900 active:border-b-0 active:translate-y-2 transition-all italic">MASUK
+                    PUSAT DATA</button>
+                <button onclick="tutupAdminAuth()"
+                    class="text-gray-400 font-black uppercase tracking-widest hover:text-red-500 transition-colors">BATAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PILIH TANGGAL KHUSUS ABSEN/SAKIT/IJIN -->
+    <div id="datePickerModal" class="hidden items-center justify-center">
+        <div class="glass-card p-8 sm:p-12 border-t-[15px] border-yellow-400 shadow-2xl max-w-xl w-full mx-4 rectangular-card text-center relative z-50">
+            <h3 class="text-3xl font-black text-green-900 mb-4 uppercase italic">PILIH TANGGAL ABSEN</h3>
+            <p id="datePickerStudentInfo" class="text-gray-500 font-bold mb-8 italic">Pilih tanggal untuk status siswa</p>
+            
+            <div class="mb-8">
+                <label for="tanggalKhususAbsen" class="block text-xs font-black text-yellow-600 mb-2 uppercase tracking-wider">Tanggal Kejadian:</label>
+                <input type="date" id="tanggalKhususAbsen"
+                    class="w-full bg-yellow-50 border-4 border-yellow-200 p-4 text-center text-xl font-black text-green-900 focus:outline-none cursor-pointer">
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <button id="btnKirimKhusus" onclick="kirimAbsenKhusus()"
+                    class="bg-green-600 hover:bg-green-700 text-white font-black py-4 text-2xl uppercase tracking-widest border-b-8 border-green-900 active:border-b-0 active:translate-y-2 transition-all italic flex items-center justify-center gap-3">
+                    <span>KIRIM &amp; SIMPAN</span>
+                    <div id="kirimKhususLoader" class="loader !w-6 !h-6 !border-4 !border-t-white"></div>
+                </button>
+                <button onclick="tutupDatePickerModal()"
+                    class="text-gray-400 font-black uppercase tracking-widest hover:text-red-500 transition-colors">BATAL</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createStars() {
+            const container = document.getElementById('starContainer');
+            const starCount = 50;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 4 + 'px';
+                star.style.width = size; star.style.height = size;
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.animationDuration = Math.random() * 10 + 5 + 's';
+                star.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        const scriptURL = "https://script.google.com/macros/s/AKfycbzzv0zUCi9v2qwma_9KT1GycM5iJgARECfIl783bb8z-dxOfxyzVxcJRGboBzJAzJBr/exec";
+        const sheetEmbedURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTFldpQVsMSIyLTaEIOeCmrTWucoYME9PEn-kdhOpF6p5nILAdeFf_q2TlsHwdTgbfgJ8SNmd1kQ982/pubhtml?widget=true&headers=false";
+        const adminPIN = "nirmala0903";
+
+        const dataSiswa = [
+            { id: 1,  nis: "4373", nisn: "3161913926", nama: "ADITYA PRATAMA SETYAWAN" },
+            { id: 2,  nis: "4374", nisn: "3174430547", nama: "AKMAL RAYHAN ADHYATSA" },
+            { id: 3,  nis: "4376", nisn: "3169747130", nama: "ANGGA SAPUTRA RAMADHAN FEBRIANSYAH" },
+            { id: 4,  nis: "4377", nisn: "3176509888", nama: "AQILA NURZENIA" },
+            { id: 5,  nis: "4378", nisn: "3170102547", nama: "AZRIL RAHANDIKA ALFARIQ" },
+            { id: 6,  nis: "4379", nisn: "3177057863", nama: "BILQIS CALLISTA HARIYANI" },
+            { id: 7,  nis: "4380", nisn: "3164284467", nama: "CALLYSTA AQILA AZKA QIRANI" },
+            { id: 8,  nis: "4381", nisn: "3166213526", nama: "CYRA ANINDYA ALEZHA" },
+            { id: 9,  nis: "4382", nisn: "3177489470", nama: "DIAZ ARINGGRA ANUAR" },
+            { id: 10, nis: "4384", nisn: "3161455144", nama: "DZURRIYATU QONIA ILMI" },
+            { id: 11, nis: "4385", nisn: "3166909829", nama: "FAJAR DHINAR CIPTA PRAWIRA DIRGANTARA" },
+            { id: 12, nis: "4386", nisn: "3165765912", nama: "FAREL RIZKY RAMADHAN" },
+            { id: 13, nis: "4387", nisn: "3169336533", nama: "GARNETA NARARYA ELMIRA KHOERUNISA" },
+            { id: 14, nis: "4388", nisn: "3173585686", nama: "INARA FATIN SYABILLA" },
+            { id: 15, nis: "4390", nisn: "3169045690", nama: "KENZIE ARSEN ALRAFAEYZA" },
+            { id: 16, nis: "4389", nisn: "3161641145", nama: "NAYLA SHAKILA ALMIRA" },
+            { id: 17, nis: "4391", nisn: "3162756231", nama: "NAZAHA FAUZA RAHMADHEA" },
+            { id: 18, nis: "4392", nisn: "3160172708", nama: "NEFA AZALEA HUMAYRA" },
+            { id: 19, nis: "4393", nisn: "3164859216", nama: "REVALNO RAMMADHANI" },
+            { id: 20, nis: "4394", nisn: "0131105065", nama: "SALMA CALISTA CANDRA DEWI" },
+            { id: 21, nis: "4395", nisn: "3164278941", nama: "SALSABILA KIRANA BELVA" },
+            { id: 22, nis: "4396", nisn: "3160935699", nama: "SHABRINA NAZWA NURAINA" },
+            { id: 23, nis: "4397", nisn: "3163263559", nama: "SINAR PANITIS JATI" },
+            { id: 24, nis: "4399", nisn: "3165019941", nama: "ZHEA ILONA PUTRI KHASANDRA" }
+        ];
+
+        let recordPresensi = {};
+        let idAktif = null;
+        const STORAGE_KEY = 'absensi_kelas4_';
+
+        // ── Simpan data absensi hari ini ke localStorage ──
+        function simpanKeLokal() {
+            const tanggal = document.getElementById('tanggalPresensi').value;
+            if (!tanggal) return;
+            try {
+                localStorage.setItem(STORAGE_KEY + tanggal, JSON.stringify(recordPresensi));
+            } catch(e) { console.warn('localStorage tidak tersedia:', e); }
+        }
+
+        // ── Muat data absensi dari localStorage untuk tanggal tertentu ──
+        function muatDariLokal(tanggal) {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY + tanggal);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                let adaData = false;
+                Object.keys(data).forEach(function(id) {
+                    const nId = parseInt(id);
+                    if (recordPresensi[nId] !== undefined) {
+                        recordPresensi[nId] = data[id];
+                        if (data[id].status) adaData = true;
+                    }
+                });
+                return adaData;
+            } catch(e) {
+                console.warn('Gagal muat lokal:', e);
+                return false;
+            }
+        }
+
+        // ── Hapus data localStorage untuk tanggal tertentu ──
+        function hapusDataLokal(tanggal) {
+            try { localStorage.removeItem(STORAGE_KEY + tanggal); } catch(e) {}
+        }
+
+        window.onload = () => {
+            createStars();
+
+            // Init semua siswa status null dulu
+            dataSiswa.forEach(s => recordPresensi[s.id] = { status: null, perasaan: null });
+
+            setupDate(); // set tanggal hari ini + event listener
+
+            // Coba muat data tersimpan untuk hari ini
+            const tanggalHariIni = document.getElementById('tanggalPresensi').value;
+            const adaDataLokal = muatDariLokal(tanggalHariIni);
+
+            renderNumberGrid();
+            updateProgress();
+
+            // Tampilkan banner jika ada data tersimpan
+            if (adaDataLokal) {
+                const done = dataSiswa.filter(s => recordPresensi[s.id].status).length;
+                const banner = document.getElementById('bannerPulih');
+                document.getElementById('bannerPulihJudul').innerText = `Data Absensi Dipulihkan — ${done} dari 24 Siswa`;
+                document.getElementById('bannerPulihSub').innerText =
+                    'Data hari ini otomatis dimuat. Klik kursi siswa untuk mengubah, atau langsung kirim laporan.';
+                banner.classList.remove('hidden');
+                banner.style.display = 'flex';
+            }
+
+            document.getElementById('adminPasswordInput').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') verifikasiAdmin();
+            });
+        };
+
+        function setupDate() {
+            const input = document.getElementById('tanggalPresensi');
+            input.value = new Date().toISOString().split('T')[0];
+
+            // Saat tanggal diganti: reset & muat data dari localStorage untuk tanggal itu
+            input.addEventListener('change', function() {
+                dataSiswa.forEach(s => recordPresensi[s.id] = { status: null, perasaan: null });
+                const adaData = muatDariLokal(this.value);
+                renderNumberGrid();
+                updateProgress();
+
+                const banner = document.getElementById('bannerPulih');
+                if (adaData) {
+                    const done = dataSiswa.filter(s => recordPresensi[s.id].status).length;
+                    const [y, m, d] = this.value.split('-');
+                    const bln = ['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+                    document.getElementById('bannerPulihJudul').innerText =
+                        `Data Absensi ${parseInt(d)} ${bln[parseInt(m)]} ${y} — ${done} Siswa`;
+                    document.getElementById('bannerPulihSub').innerText =
+                        'Data tanggal ini berhasil dimuat. Klik kursi untuk mengubah.';
+                    banner.classList.remove('hidden');
+                    banner.style.display = 'flex';
+                } else {
+                    banner.classList.add('hidden');
+                    banner.style.display = 'none';
+                }
+            });
+        }
+
+        function renderNumberGrid() {
+            const container = document.getElementById('numberGrid');
+            container.innerHTML = '';
+
+            // Grid 24 kursi: 6 kolom di HP (grid-cols-6), 12 kolom di Laptop (md:grid-cols-12)
+            const div = document.createElement('div');
+            div.className = "grid grid-cols-6 md:grid-cols-12 gap-2 sm:gap-4 md:gap-6 w-full justify-items-center";
+
+            dataSiswa.forEach(siswa => {
+                const isDone = recordPresensi[siswa.id].status !== null;
+                const btnClass = isDone ? `bg-gradient-to-br from-green-400 to-emerald-600 text-white border-2 sm:border-4 border-white shadow-xl scale-105 z-10` : `glass-card text-blue-900 border-2 sm:border-4 border-indigo-200 hover:scale-110`;
+
+                // Ukuran teks juga disesuaikan untuk layar kecil (text-xl di mobile, text-5xl di desktop)
+                div.innerHTML += `
+                    <button onclick="bukaHalamanSiswa(${siswa.id})" class="relative number-box flex flex-col items-center justify-center rectangular-card transition-all duration-300 ${btnClass}">
+                        <span class="text-xl sm:text-3xl md:text-5xl font-black drop-shadow-md">${siswa.id}</span>
+                        ${isDone ? '<div class="absolute -bottom-2 sm:-bottom-3 bg-white text-green-600 text-[6px] sm:text-[8px] md:text-[10px] font-black px-1 border border-green-500 uppercase leading-none py-0.5">MISI OK</div>' : ''}
+                    </button>
+                `;
+            });
+
+            container.appendChild(div);
+        }
+
+        function bukaHalamanSiswa(id) {
+            idAktif = id;
+            const s = dataSiswa.find(x => x.id === id);
+            const data = recordPresensi[id];
+            document.getElementById('detailNamaSiswa').innerText = s.nama;
+            document.getElementById('detailNIS').innerText = `NIS: ${s.nis}`;
+            document.getElementById('detailNISN').innerText = `NISN: ${s.nisn}`;
+            document.getElementsByName('input_hadir').forEach(r => r.checked = (r.value === data.status));
+            document.getElementsByName('input_mood').forEach(r => r.checked = (r.value === data.perasaan));
+            kembaliKeStep1();
+            document.getElementById('pageBeranda').classList.add('hidden');
+            document.getElementById('pageDetailSiswa').classList.remove('hidden');
+            document.getElementById('pageDetailSiswa').classList.add('flex');
+            window.scrollTo(0, 0);
+        }
+
+        function kembaliKeBeranda() {
+            document.getElementById('pageDetailSiswa').classList.add('hidden');
+            document.getElementById('pageBeranda').classList.remove('hidden');
+            renderNumberGrid();
+            updateProgress();
+            idAktif = null;
+            simpanKeLokal(); // ← simpan ke localStorage setiap ada perubahan
+        }
+
+        function pilihKehadiran(val) {
+            updateTempRecord('status', val);
+            document.getElementById('textStatusTerpilih').innerText = val.toUpperCase();
+            if (val === 'Sakit' || val === 'Ijin' || val === 'Absen') {
+                updateTempRecord('perasaan', 'Sedih');
+                document.querySelectorAll('input[name="input_mood"]').forEach(r => r.checked = (r.value === 'Sedih'));
+                setTimeout(() => bukaDatePickerModal(val), 300);
+            } else {
+                setTimeout(() => { document.getElementById('step1Kehadiran').classList.add('hidden'); document.getElementById('step2Perasaan').classList.remove('hidden'); }, 400);
+            }
+        }
+
+        function bukaDatePickerModal(status) {
+            const student = dataSiswa.find(s => s.id === idAktif);
+            if (!student) return;
+
+            document.getElementById('datePickerStudentInfo').innerHTML = 
+                `Pilih tanggal ketidakhadiran (<strong>${status}</strong>) untuk <br><span class="text-green-800 text-lg font-black">${student.nama}</span>`;
+            
+            // Default tanggal sesuai kalender akademik di beranda
+            const mainDate = document.getElementById('tanggalPresensi').value;
+            document.getElementById('tanggalKhususAbsen').value = mainDate;
+
+            // Simpan status aktif di dataset modal
+            const modal = document.getElementById('datePickerModal');
+            modal.dataset.status = status;
+            modal.classList.add('show');
+        }
+
+        function tutupDatePickerModal() {
+            const modal = document.getElementById('datePickerModal');
+            modal.classList.remove('show');
+
+            // Reset pilihan jika dibatalkan
+            document.getElementsByName('input_hadir').forEach(r => r.checked = false);
+            if (idAktif) {
+                recordPresensi[idAktif].status = null;
+                recordPresensi[idAktif].perasaan = null;
+            }
+        }
+
+        // ─── FUNGSI KIRIM BULLETPROOF UNTUK HP / TABLET / LAPTOP ───
+        // Menggunakan form dinamis dengan target iframe tersembunyi
+        // Menghindari 100% pemblokiran CORS redirect pada browser mobile (Safari/Chrome/Webview)
+        async function kirimDataKeAppsScript(data, onSuccess, onError) {
+            try {
+                // Menggunakan fetch dengan URLSearchParams (application/x-www-form-urlencoded)
+                // Ini setara dengan pengiriman form HTML biasa, namun tanpa menggunakan iframe tersembunyi
+                // yang sering diblokir oleh browser tablet/HP karena kebijakan cookie pihak ketiga (ITP).
+                const bodyParams = new URLSearchParams();
+                bodyParams.append('data', JSON.stringify(data));
+
+                await fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Menghindari masalah CORS preflight di browser mobile
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: bodyParams.toString()
+                });
+
+                // Pada mode 'no-cors', kita tidak bisa membaca response body secara langsung,
+                // namun jika fetch tidak melempar error, artinya request berhasil terkirim.
+                if (onSuccess) onSuccess();
+            } catch (e) {
+                console.error('[Kirim] Gagal:', e);
+                if (onError) onError(e);
+            }
+        }
+
+        async function kirimAbsenKhusus() {
+            const modal = document.getElementById('datePickerModal');
+            const status = modal.dataset.status;
+            const tglKhusus = document.getElementById('tanggalKhususAbsen').value;
+            const student = dataSiswa.find(s => s.id === idAktif);
+
+            if (!student || !status || !tglKhusus) return;
+
+            const loader = document.getElementById('kirimKhususLoader');
+            const btn = document.getElementById('btnKirimKhusus');
+
+            loader.style.display = "block";
+            btn.disabled = true;
+
+            const payload = [{
+                tanggal: tglKhusus,
+                absen: student.id,
+                nis: student.nis,
+                nisn: student.nisn,
+                nama: student.nama,
+                status: status,
+                perasaan: 'Sedih'
+            }];
+
+            kirimDataKeAppsScript(payload, () => {
+                // Simpan ke localStorage untuk tanggal terpilih
+                let localRecord = {};
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY + tglKhusus);
+                    if (raw) {
+                        localRecord = JSON.parse(raw);
+                    } else {
+                        dataSiswa.forEach(s => localRecord[s.id] = { status: null, perasaan: null });
+                    }
+                } catch(e) {}
+                localRecord[student.id] = { status: status, perasaan: 'Sedih' };
+                localStorage.setItem(STORAGE_KEY + tglKhusus, JSON.stringify(localRecord));
+
+                // Jika tanggal khusus sama dengan tanggal beranda, update juga record aktif
+                const mainDate = document.getElementById('tanggalPresensi').value;
+                if (tglKhusus === mainDate) {
+                    recordPresensi[student.id] = { status: status, perasaan: 'Sedih' };
+                }
+
+                const [y, m, d] = tglKhusus.split('-');
+                const namaBulanArr = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+                const tglTampil = `${parseInt(d)} ${namaBulanArr[parseInt(m)]} ${y}`;
+
+                showAlert(
+                    "Terkirim! ✅",
+                    `Status ${status.toUpperCase()} untuk ${student.nama} berhasil disimpan ke Google Spreadsheet pada tanggal ${tglTampil}!`,
+                    true
+                );
+
+                loader.style.display = "none";
+                btn.disabled = false;
+                modal.classList.remove('show');
+                kembaliKeBeranda();
+            }, (err) => {
+                loader.style.display = "none";
+                btn.disabled = false;
+                showAlert("Koneksi Gagal ❌", "Gagal menyimpan data ke Google Spreadsheet. Periksa koneksi internet.", false);
+            });
+        }
+
+        function kembaliKeStep1() { document.getElementById('step2Perasaan').classList.add('hidden'); document.getElementById('step1Kehadiran').classList.remove('hidden'); }
+        function updateTempRecord(key, val) { if (idAktif) recordPresensi[idAktif][key] = val; }
+        function konfirmasiDataSiswa() { if (!recordPresensi[idAktif].status || !recordPresensi[idAktif].perasaan) { showAlert("Peringatan", "Lengkapi datamu dulu ya Juara!", false); return; } showConfirm("Simpan misi siswa ini?", () => kembaliKeBeranda()); }
+        function showConfirm(msg, onYes) { const m = document.getElementById('confirmModal'); document.getElementById('confirmMessage').innerText = msg; m.classList.add('show'); document.getElementById('btnYes').onclick = () => { m.classList.remove('show'); onYes(); }; document.getElementById('btnNo').onclick = () => m.classList.remove('show'); }
+        function updateProgress() { let done = 0; dataSiswa.forEach(s => { if (recordPresensi[s.id].status) done++; }); const percent = (done / dataSiswa.length) * 100; document.getElementById('progressBar').style.width = percent + '%'; document.getElementById('progressText').innerText = `${done}/${dataSiswa.length}`; }
+
+        async function simpanPresensiFinal() {
+            let dataUntukDikirim = dataSiswa
+                .filter(s => recordPresensi[s.id].status !== null)
+                .map(s => ({
+                    tanggal: document.getElementById('tanggalPresensi').value,
+                    absen: s.id,
+                    nis: s.nis,
+                    nisn: s.nisn,
+                    nama: s.nama,
+                    status: recordPresensi[s.id].status,
+                    perasaan: recordPresensi[s.id].perasaan
+                }));
+
+            if (dataUntukDikirim.length === 0) {
+                showAlert("Sistem Kosong", "Belum ada data presensi yang diisi!", false);
+                return;
+            }
+
+            const tglValue = document.getElementById('tanggalPresensi').value;
+            const [y, m, d] = tglValue.split('-');
+            const namaBulanArr = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            const tglTampil = `${parseInt(d)} ${namaBulanArr[parseInt(m)]} ${y}`;
+
+            showConfirm(`Kirim presensi ${dataUntukDikirim.length} siswa tanggal ${tglTampil}?`, () => {
+                const loader = document.getElementById('submitLoader');
+                const btn    = document.getElementById('btnSubmitLaporan');
+                loader.style.display = "block";
+                btn.disabled = true;
+
+                kirimDataKeAppsScript(dataUntukDikirim, () => {
+                    showAlert(
+                        "Terkirim! ✅",
+                        `Data ${dataUntukDikirim.length} siswa tanggal ${tglTampil} berhasil dikirim ke Google Spreadsheet!\n\nSheet "${namaBulanArr[parseInt(m)]} ${y}" akan diperbarui otomatis.`,
+                        true
+                    );
+                    loader.style.display = "none";
+                    btn.disabled = false;
+                }, (err) => {
+                    loader.style.display = "none";
+                    btn.disabled = false;
+                    showAlert(
+                        "Gagal Terhubung ❌",
+                        "Pastikan koneksi internet aktif dan server Google Sheets dapat dijangkau.",
+                        false
+                    );
+                });
+            });
+        }
+
+        async function sinkronisasiDataManual() {
+            const tgl   = document.getElementById('tanggalPresensi').value;
+            const parts = tgl.split('-');
+            const namaBulanArr = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            document.getElementById('syncLoader').style.display = "block";
+            
+            const syncData = [{ action: 'sync_only', year: parts[0], month: parts[1] }];
+            
+            kirimDataKeAppsScript(syncData, () => {
+                document.getElementById('syncLoader').style.display = "none";
+                showAlert(
+                    "Sinkronisasi Terkirim ✅",
+                    `Permintaan rekap bulan ${namaBulanArr[parseInt(parts[1])]} ${parts[0]} sudah dikirim ke server!`,
+                    true
+                );
+            }, (err) => {
+                document.getElementById('syncLoader').style.display = "none";
+                showAlert("Gagal", "Tidak bisa terhubung ke server. Cek koneksi internet.", false);
+            });
+        }
+
+        // Tes koneksi ke Google Apps Script
+        async function tesKoneksi() {
+            try {
+                const res = await fetch(scriptURL, { method: 'GET', mode: 'cors' });
+                if (res.ok) {
+                    const json = await res.json();
+                    showAlert("Koneksi OK ✅", "Server aktif: " + (json.message || 'Terhubung!'), true);
+                } else {
+                    showAlert("Masalah Koneksi", "Server merespons tapi ada error (HTTP " + res.status + ")", false);
+                }
+            } catch (err) {
+                showAlert("Koneksi Gagal ❌", "Tidak bisa menjangkau server. Pastikan Apps Script sudah di-deploy dengan akses Anyone.", false);
+            }
+        }
+
+        function bukaPanelAdmin() {
+            document.getElementById('adminPasswordInput').value = "";
+            document.getElementById('adminAuthError').classList.add('hidden');
+            document.getElementById('adminAuthModal').classList.add('show');
+            setTimeout(() => document.getElementById('adminPasswordInput').focus(), 300);
+        }
+
+        function tutupAdminAuth() {
+            document.getElementById('adminAuthModal').classList.remove('show');
+        }
+
+        function verifikasiAdmin() {
+            const password = document.getElementById('adminPasswordInput').value;
+            if (password === adminPIN) {
+                tutupAdminAuth();
+                document.getElementById('pageBeranda').classList.add('hidden');
+                document.getElementById('pageAdmin').classList.remove('hidden');
+                document.getElementById('pageAdmin').classList.add('flex');
+                document.getElementById('adminIframe').src = sheetEmbedURL;
+            } else {
+                document.getElementById('adminAuthError').classList.remove('hidden');
+                const box = document.querySelector('#adminAuthModal .glass-card');
+                box.classList.add('translate-x-2');
+                setTimeout(() => box.classList.remove('translate-x-2'), 100);
+                setTimeout(() => box.classList.add('-translate-x-2'), 200);
+                setTimeout(() => box.classList.remove('-translate-x-2'), 300);
+            }
+        }
+
+        function kembaliDariAdmin() {
+            document.getElementById('pageAdmin').classList.remove('flex');
+            document.getElementById('pageAdmin').classList.add('hidden');
+            document.getElementById('pageBeranda').classList.remove('hidden');
+            document.getElementById('adminIframe').src = "about:blank";
+        }
+
+        function showAlert(title, msg, isSuccess) { const m = document.getElementById('customAlert'); document.getElementById('alertTitle').innerText = title; document.getElementById('alertTitle').className = `text-4xl sm:text-6xl font-black mb-6 uppercase italic ${isSuccess ? 'text-green-600' : 'text-red-600'}`; document.getElementById('alertMessage').innerText = msg; m.classList.add('show'); }
+        function closeAlert() { document.getElementById('customAlert').classList.remove('show'); }
+    </script>
+</body>
+
+</html>
